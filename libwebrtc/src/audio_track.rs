@@ -26,6 +26,14 @@ pub struct RtcAudioTrack {
 
 impl RtcAudioTrack {
     media_stream_track!();
+
+    /// Ajout de Haven : le volume d'une piste reçue, de 0 (muette) à
+    /// 10 (1 : tel quel), appliqué avant le mélange vers la sortie. Sans effet sur une
+    /// piste locale.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn set_volume(&self, volume: f64) {
+        self.handle.set_volume(volume)
+    }
 }
 
 impl Debug for RtcAudioTrack {

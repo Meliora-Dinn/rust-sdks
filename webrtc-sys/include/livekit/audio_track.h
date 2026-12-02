@@ -57,6 +57,11 @@ class AudioTrack : public MediaStreamTrack {
   void add_sink(const std::shared_ptr<NativeAudioSink>& sink) const;
   void remove_sink(const std::shared_ptr<NativeAudioSink>& sink) const;
 
+  // Ajout de Haven : le volume d'une piste reçue, de 0 à
+  // 10, appliqué avant le mélange vers la sortie. Sans effet sur une piste
+  // locale.
+  void set_volume(double volume) const;
+
  private:
   webrtc::AudioTrackInterface* track() const {
     return static_cast<webrtc::AudioTrackInterface*>(track_.get());

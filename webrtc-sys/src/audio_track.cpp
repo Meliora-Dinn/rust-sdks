@@ -79,6 +79,16 @@ void AudioTrack::remove_sink(
   sinks_.erase(std::remove(sinks_.begin(), sinks_.end(), sink), sinks_.end());
 }
 
+// Ajout de Haven. La source d'une piste reçue
+// (RemoteAudioSource) transmet le volume au récepteur, qui l'applique au son
+// décodé avant le mélange : l'annulation d'écho entend le son tel qu'il est
+// joué.
+void AudioTrack::set_volume(double volume) const {
+  if (webrtc::AudioSourceInterface* source = track()->GetSource()) {
+    source->SetVolume(volume);
+  }
+}
+
 NativeAudioSink::NativeAudioSink(rust::Box<AudioSinkWrapper> observer,
                                  int sample_rate,
                                  int num_channels)
