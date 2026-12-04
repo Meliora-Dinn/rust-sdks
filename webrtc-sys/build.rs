@@ -54,6 +54,8 @@ fn main() {
         "src/android.rs",
         "src/prohibit_libsrtp_initialization.rs",
         "src/apm.rs",
+        // Ajout de Haven.
+        "src/capture_processing.rs",
         "src/audio_mixer.rs",
         "src/packet_trailer.rs",
     ];
@@ -95,6 +97,8 @@ fn main() {
         "src/global_task_queue.cpp",
         "src/prohibit_libsrtp_initialization.cpp",
         "src/apm.cpp",
+        // Ajout de Haven.
+        "src/capture_processing.cpp",
         "src/audio_mixer.cpp",
         "src/av1_bitstream.cpp",
         "src/packet_trailer.cpp",

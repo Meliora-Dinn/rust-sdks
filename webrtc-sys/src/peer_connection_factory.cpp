@@ -37,6 +37,7 @@
 #include "api/audio_options.h"
 #include "livekit/adm_proxy.h"
 #include "livekit/audio_track.h"
+#include "livekit/capture_processing.h"
 #include "livekit/peer_connection.h"
 #include "livekit/rtc_error.h"
 #include "livekit/rtp_parameters.h"
@@ -194,7 +195,13 @@ PeerConnectionFactory::PeerConnectionFactory(
       std::move(std::make_unique<livekit_ffi::VideoDecoderFactory>());
   dependencies.audio_encoder_factory = webrtc::CreateBuiltinAudioEncoderFactory();
   dependencies.audio_decoder_factory = webrtc::CreateBuiltinAudioDecoderFactory();
-  dependencies.audio_processing_builder = std::make_unique<webrtc::BuiltinAudioProcessingBuilder>();
+  // Ajout de Haven : le traitement du micro écrit en Rust (capture_processing.h),
+  // après l'annulation d'écho.
+  auto audio_processing_builder =
+      std::make_unique<webrtc::BuiltinAudioProcessingBuilder>();
+  audio_processing_builder->SetCapturePostProcessing(
+      create_capture_post_processing());
+  dependencies.audio_processing_builder = std::move(audio_processing_builder);
 
   webrtc::EnableMedia(dependencies);
   peer_factory_ =
@@ -251,7 +258,8 @@ std::shared_ptr<AudioTrack> PeerConnectionFactory::create_device_audio_track(
   webrtc::AudioOptions audio_options;
   audio_options.echo_cancellation = true;
   audio_options.auto_gain_control = true;
-  audio_options.noise_suppression = true;
+  // Ajout de Haven : coupée quand un autre traitement nettoie le son.
+  audio_options.noise_suppression = classic_noise_suppression();
 
   webrtc::scoped_refptr<webrtc::AudioSourceInterface> audio_source =
       peer_factory_->CreateAudioSource(audio_options);
